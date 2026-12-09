@@ -4,6 +4,31 @@ A reproducible, research-oriented ELT and data-quality validation platform for f
 
 This repository implements a multi-layer testing workflow for cloud-native ELT pipelines using **Apache Airflow**, **dbt**, **DuckDB**, **Snowflake**, **Amazon S3**, and **OpenAI GPT-4.1-mini**.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    API[TheSportsDB API] -->|scripts/ingest_data.py| S3[(Amazon S3 raw JSON)]
+    S3 -->|read_json_auto| STG[stg_matches]
+    subgraph DuckDB["dbt on DuckDB"]
+        STG --> FCT[fct_matches]
+        STG --> DIM[dim_teams]
+        FCT --> TRN[fct_training_dataset]
+    end
+    LLM[llm_tests: OpenAI generates dbt tests] --> MERGE[merge into schema.yml]
+    MERGE --> TEST[dbt test: manual + LLM tests]
+    DuckDB --> TEST
+    DuckDB -->|experiments/migrate_duckdb_to_snowflake.py| SF[(Snowflake)]
+    SF --> CMP[cross-store comparison]
+    DuckDB --> CMP
+    TEST --> EXP[anomaly experiments and usefulness audit]
+    EXP --> SUM[research summary]
+    SF --> DASH[Streamlit dashboard + match predictor]
+    AF{{Airflow DAG football_multi_layer_validation}} -.orchestrates.-> API
+    AF -.-> TEST
+    AF -.-> EXP
+```
+
 ## Repository structure
 
 ```text

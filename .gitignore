@@ -55,3 +55,7 @@ fig2_llm_test_quality_updated.png.png
 
 # Claude Code internal
 .claude/
+# python caches
+.pytest_cache/
+.ruff_cache/
+*.py[cod]

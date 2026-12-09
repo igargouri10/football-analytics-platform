@@ -1,0 +1,27 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt pytest ruff
+      # Only real errors (syntax, undefined names); the codebase has many style findings.
+      - run: ruff check --select E9,F63,F7,F82 .
+      - run: pytest -q
+      - name: dbt parse (offline, DuckDB)
+        working-directory: dbt_project
+        env:
+          AWS_S3_BUCKET_NAME: ci-placeholder
+        run: |
+          mkdir -p "$RUNNER_TEMP/dbt"
+          cp ../.dbt/profiles.example.yml "$RUNNER_TEMP/dbt/profiles.yml"
+          dbt parse --profiles-dir "$RUNNER_TEMP/dbt" --target dev
