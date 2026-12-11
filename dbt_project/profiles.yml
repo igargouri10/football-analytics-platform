@@ -22,10 +22,10 @@ football_analytics:
     # Target for Snowflake
     snowflake:
       type: snowflake
-      account: "LMGBBPF-LUC85498"
-      user: "ISMAILGARGOURI"
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
       password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
-      role: "ACCOUNTADMIN"
+      role: "{{ env_var('SNOWFLAKE_ROLE', 'TRANSFORMER') }}"
       database: "PROD"
       warehouse: "COMPUTE_WH"
       schema: "RAW"

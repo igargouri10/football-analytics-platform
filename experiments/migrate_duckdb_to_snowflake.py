@@ -21,7 +21,7 @@ DUCKDB_PATH = ROOT / "dbt_project" / "target" / "dbt.duckdb"
 SNOWFLAKE_DATABASE = "PROD"
 SNOWFLAKE_SCHEMA = "DUCKDB_MIGRATED"
 SNOWFLAKE_WAREHOUSE = "COMPUTE_WH"
-SNOWFLAKE_ROLE = "ACCOUNTADMIN"
+SNOWFLAKE_ROLE = os.getenv("SNOWFLAKE_ROLE", "TRANSFORMER")
 
 TABLE_CONFIG = {
     "dim_teams": {
@@ -131,8 +131,8 @@ def get_snowflake_connection():
         raise EnvironmentError("SNOWFLAKE_PASSWORD is not set in the current shell.")
 
     return snowflake.connector.connect(
-        account="LMGBBPF-LUC85498",
-        user="ISMAILGARGOURI",
+        account=os.getenv("SNOWFLAKE_ACCOUNT"),
+        user=os.getenv("SNOWFLAKE_USER"),
         password=password,
         authenticator="username_password_mfa",
         warehouse=SNOWFLAKE_WAREHOUSE,

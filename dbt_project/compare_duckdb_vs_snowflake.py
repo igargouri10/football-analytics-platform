@@ -156,14 +156,14 @@ def main():
     duck_con = duckdb.connect(DUCKDB_PATH)
 
     snow_conn = snowflake.connector.connect(
-        account="LMGBBPF-LUC85498",
-        user="ISMAILGARGOURI",
+        account=os.getenv("SNOWFLAKE_ACCOUNT"),
+        user=os.getenv("SNOWFLAKE_USER"),
         password=os.getenv("SNOWFLAKE_PASSWORD"),
         authenticator="username_password_mfa",
         warehouse="COMPUTE_WH",
         database="PROD",
         schema="RAW",
-        role="ACCOUNTADMIN",
+        role=os.getenv("SNOWFLAKE_ROLE", "TRANSFORMER"),
     )
     snow_cur = snow_conn.cursor()
 
