@@ -59,3 +59,6 @@ fig2_llm_test_quality_updated.png.png
 .pytest_cache/
 .ruff_cache/
 *.py[cod]
+dbt_project/.user.yml
+dbt_project/recovery_logs/
+experiments/runtime_logs/
