@@ -41,14 +41,14 @@ def values_equal(a, b, col):
 
 duck = duckdb.connect(r"target/dbt.duckdb")
 snow = snowflake.connector.connect(
-    account="LMGBBPF-LUC85498",
-    user="ISMAILGARGOURI",
+    account=os.getenv("SNOWFLAKE_ACCOUNT"),
+    user=os.getenv("SNOWFLAKE_USER"),
     password=os.getenv("SNOWFLAKE_PASSWORD"),
     authenticator="username_password_mfa",
     warehouse="COMPUTE_WH",
     database="PROD",
     schema="RAW",
-    role="ACCOUNTADMIN",
+    role=os.getenv("SNOWFLAKE_ROLE", "TRANSFORMER"),
 )
 cur = snow.cursor()
 
