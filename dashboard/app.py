@@ -4,6 +4,7 @@ import streamlit as st
 import pandas as pd
 import snowflake.connector
 import os
+import hashlib
 import joblib
 
 # --- PAGE CONFIGURATION ---
@@ -49,6 +50,17 @@ def load_data(_conn):
 @st.cache_resource
 def load_model():
     model_path = os.path.join(os.path.dirname(__file__), 'match_predictor.pkl')
+    # Verify the model file against a committed checksum before unpickling.
+    # joblib.load executes arbitrary code during unpickling, so a swapped or
+    # tampered .pkl (compromised clone / supply chain) would be RCE. Refuse to
+    # load anything that does not match the known-good SHA-256.
+    checksum_path = model_path + '.sha256'
+    expected = open(checksum_path, encoding='utf-8').read().split()[0].strip()
+    actual = hashlib.sha256(open(model_path, 'rb').read()).hexdigest()
+    if actual != expected:
+        raise ValueError(
+            f"match_predictor.pkl checksum mismatch (expected {expected}, got {actual}); refusing to load"
+        )
     model = joblib.load(model_path)
     return model
 
