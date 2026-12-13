@@ -29,7 +29,7 @@ def fetch_data_from_api():
     """Fetches match data from TheSportsDB API."""
     print("Fetching data from API...")
     try:
-        response = requests.get(API_URL)
+        response = requests.get(API_URL, timeout=30)
         response.raise_for_status()  # Raise an exception for HTTP error codes
         print("Successfully fetched data from API.")
         data = response.json()
